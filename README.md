@@ -102,6 +102,8 @@ the résumé's two-column experience layout without inheriting mobile flex rules
 
 ## Content provenance
 
+The zai Extensions section uses the public [extension host PR](https://github.com/phoenixzqy/zai-cli/pull/665), [extension catalog](https://github.com/phoenixzqy/zai-extensions), and [OpenPencil 0.1.2 release](https://github.com/phoenixzqy/zai-extensions/releases/tag/openpencil-v0.1.2), checked December 11, 2026. The PR substantiates the server-owned installation and GUI/TUI behavior; the release substantiates the Linux x64 preview. The copy does not describe the draft host as generally available.
+
 Experience comes from the profile text provided by Qiyu Zhao. Education dates,
 university, and languages were visible in the public LinkedIn profile's
 structured data at

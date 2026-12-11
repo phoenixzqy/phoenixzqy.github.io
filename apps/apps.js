@@ -384,6 +384,19 @@ function installationSection(app, available = true) {
   }
   return install;
 }
+function extensionsSection(extensions) {
+  const section = element("section", "app-story");
+  section.id = "extensions";
+  section.setAttribute("aria-labelledby", "extensions-heading");
+  const title = element("h2", "", extensions.title);
+  title.id = "extensions-heading";
+  section.append(title);
+  extensions.description.forEach((text) => section.append(paragraph(text)));
+  const links = element("div", "app-actions");
+  extensions.links.forEach((item) => links.append(link(item.label, item.url)));
+  section.append(links);
+  return section;
+}
 function renderDetail(app) {
   const hero = element("section", "app-detail-hero");
   const intro = heading(`${app.category} / ${app.stage.toUpperCase()}`, app.name, app.tagline);
@@ -414,6 +427,7 @@ function renderDetail(app) {
   const install = installationSection(app);
   if (app.installCommands?.length || app.uninstallCommands?.length) content.append(install);
   content.append(story);
+  if (app.extensions) content.append(extensionsSection(app.extensions));
   if (comparison) content.append(comparison);
   if (gallery) content.append(gallery);
   if (videos) content.append(videos);

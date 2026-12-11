@@ -239,6 +239,38 @@
           "zh-CN": "zai 目前是预览版本。安装需要 Python 3.10+；仓库会话与服务需要 Git 和已认证的编码代理 CLI，通过 npm 分发的代理还需要 Node.js/npm。README 中的性能数据仅在一台 Linux 机器上测得，不代表通用基准。"
         }
       ],
+      "extensions": {
+        "title": {
+          "en": "Extensions",
+          "zh-CN": "扩展"
+        },
+        "description": [
+          {
+            "en": "Extensions are an opt-in preview. A compatible zai build is required; the extension host is still under review. The public catalog includes a Linux x64 preview powered by OpenPencil, with a .fig editor in the browser GUI and headless design tools for new managed Codex sessions in the terminal.",
+            "zh-CN": "扩展是可选安装的预览功能，需要兼容的 zai 构建；扩展宿主仍在评审中。公开目录提供由 OpenPencil 驱动的 Linux x64 预览扩展，支持在浏览器 GUI 中编辑 .fig 文件，并为终端中新建的托管 Codex 会话提供无界面设计工具。"
+          },
+          {
+            "en": "In a compatible build, go to Settings → Extensions → Browse catalog. Review the publisher, permissions, and checksum before installing on the selected server. For live editing with Codex, open the design before starting a new session. Save and close design tabs before disabling or uninstalling; uninstalling keeps your workspace files.",
+            "zh-CN": "在兼容构建中，打开 Settings → Extensions → Browse catalog。核对发布者、权限和校验和后，再将扩展安装到所选服务器。若要让 Codex 实时编辑，请先打开设计文件，再新建会话。停用或卸载前请保存并关闭设计标签页；卸载不会删除工作空间文件。"
+          }
+        ],
+        "links": [
+          {
+            "label": {
+              "en": "Browse the extension catalog",
+              "zh-CN": "浏览扩展目录"
+            },
+            "url": "https://github.com/phoenixzqy/zai-extensions"
+          },
+          {
+            "label": {
+              "en": "Follow the extension host preview",
+              "zh-CN": "查看扩展宿主预览进展"
+            },
+            "url": "https://github.com/phoenixzqy/zai-cli/pull/665"
+          }
+        ]
+      },
       "stage": {
         "en": "Preview release",
         "zh-CN": "预览版本"
