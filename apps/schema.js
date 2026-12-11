@@ -141,6 +141,19 @@ export function validateCatalog(catalog) {
       localizedText(feature.title, "Feature title", 120);
       localizedText(feature.description, "Feature description");
     }
+    if (app.extensions !== undefined) {
+      object(app.extensions, "Extensions");
+      localizedText(app.extensions.title, "Extensions title", 120);
+      list(app.extensions.description, "Extensions description", 1, 6);
+      app.extensions.description.forEach((item) => localizedText(item, "Extensions description item", 800));
+      list(app.extensions.links, "Extensions links", 1, 6);
+      for (const item of app.extensions.links) {
+        object(item, "Extensions link");
+        localizedText(item.label, "Extensions link label", 160);
+        text(item.url, "Extensions link URL", 500);
+        requireValue(PUBLIC_HTTPS_URL.test(item.url), "Extensions links must use public HTTPS URLs.");
+      }
+    }
     if (app.comparison !== undefined) {
       object(app.comparison, `${app.id}.comparison`);
       localizedText(app.comparison.intro, "Comparison introduction", 600);
