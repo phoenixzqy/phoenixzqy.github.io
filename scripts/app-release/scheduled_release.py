@@ -98,7 +98,10 @@ def launch(args, entrypoint, apps=(), skip_tests=False):
         command = [sys.executable, '-u', '-B',
                    str(checkout / 'scripts/app-release' / entrypoint),
                    '--timeout', '21600', '--state-dir', str(args.state_dir)]
-        command.append('--dry-run' if args.check else '--publish')
+        if args.group == 'bplayer':
+            command.append('--check' if args.check else '--stage')
+        else:
+            command.append('--dry-run' if args.check else '--publish')
         if skip_tests:
             command.append('--skip-tests')
         if apps:
@@ -115,7 +118,7 @@ def release_zai_apps(args):
 
 
 def release_bplayer(args):
-    return launch(args, 'release_apps.py', apps=('BPlayer',), skip_tests=True)
+    return launch(args, 'release_bplayer.py')
 
 
 def release_codex(args):

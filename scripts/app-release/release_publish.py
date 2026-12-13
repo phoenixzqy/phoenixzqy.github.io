@@ -72,10 +72,13 @@ def publish(runtime, snapshot, data, output, site, journal_path, journal, batch=
                           'Release automation did not rerun the full source test suite. ')
         else:
             validation = 'Native validation passed on the build host; '
-        note.write_text(f'Unsigned preview built from source revision `{snapshot["commit"]}`.\n\n'
-                        'Final archives exclude debug maps and separate debug companions. '
-                        f'{validation}Cross-compilation does not '
-                        'establish native behavior on other hosts.\n\n'
+        details = (f'Signed development packages from BPlayer build {journal["build_run"]} '
+                   f'(attempt {journal["build_attempt"]}), source revision `{snapshot["commit"]}`.\n\n'
+                   + '\n'.join(data['release']['notes']) if name == 'bplayer' else
+                   f'Unsigned preview built from source revision `{snapshot["commit"]}`.\n\n'
+                   'Final archives exclude debug maps and separate debug companions. '
+                   f'{validation}Cross-compilation does not establish native behavior on other hosts.')
+        note.write_text(details + '\n\n'
                         f'<!-- app-release-provenance {json.dumps(record, sort_keys=True)} -->\n')
         # Record intent BEFORE the irreversible release create: a lost API response
         # is reconciled by tag and exact provenance on the next invocation.
@@ -108,6 +111,9 @@ def recover(runtime, site, journal_path, journal, output, rebuild=None, batch=No
     record = provenance(release['body'])
     if record['commit'] != journal['snapshot']['commit'] or record.get('dependencies', {}) != journal['snapshot']['dependencies']:
         raise ValueError('Release tag ownership/provenance differs from the interrupted journal')
+    if journal['app'] == 'bplayer' and (
+            f'BPlayer build {journal["build_run"]} (attempt {journal["build_attempt"]}),' not in release['body']):
+        raise ValueError('Release tag does not belong to the approved build attempt')
     journal['release_id'] = release['id']
     write_json(journal_path, journal)
     data = journal['manifest']
@@ -206,7 +212,8 @@ def finish(runtime, data, output, site, journal_path, journal, batch=None):
         return
     release = release_by_tag(runtime, tag, journal.get('release_id'))
     if release['draft']:
-        runtime.run(['gh', 'release', 'edit', tag, '--repo', repository, '--draft=false', '--prerelease'])
+        options = ['--latest=false'] if name == 'bplayer' else []
+        runtime.run(['gh', 'release', 'edit', tag, '--repo', repository, '--draft=false', '--prerelease', *options])
     runtime.stage = f'{name}:public-downloads'
     downloaded = output / 'public-downloads'
     downloaded.mkdir(exist_ok=True)

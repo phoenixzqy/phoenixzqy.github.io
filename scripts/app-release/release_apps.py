@@ -14,7 +14,6 @@ import zipfile
 import uuid
 import signal
 
-from release_bplayer import run_bplayer
 from release_codex_workflow import run_codex
 from release_jobs import GO_APPS, FAILURES, history, parallel_prepare, prepare
 from release_publish import publish, recover, release_for_manifest
@@ -22,7 +21,7 @@ from release_runtime import Runtime, exclusive_lock, write_json
 from release_website import publish_website
 from release_sources import APPS, changed, clone, discover, provenance, remote_snapshot
 
-OTHER_APPS = tuple(app for app in APPS if app != 'zai-codex')
+OTHER_APPS = tuple(app for app in APPS if app in GO_APPS)
 
 
 def configure_site(runtime, site, skip_tests=False):
@@ -80,7 +79,7 @@ def detect_tasks(runtime, args, snapshots, site, root):
             if pending and (journal['app'] != app or journal['snapshot']['repository'] != snapshot['repository']):
                 raise ValueError('Journal identity mismatch')
             resumable = pending and (journal.get('create_intent') or
-                        (app in ('bplayer', 'zai-codex') and (journal.get('dispatch_intent') or journal.get('run_id'))))
+                        (app == 'zai-codex' and (journal.get('dispatch_intent') or journal.get('run_id'))))
             if not resumable:
                 journal = {'app': app, 'snapshot': snapshot, 'complete': False,
                            'skip_tests': args.skip_tests}
@@ -155,11 +154,7 @@ def process(runtime, args, root):
             continue
         runtime.stage = f'{task["name"]}:release'
         try:
-            if task['name'] == 'BPlayer':
-                write_json(task['journal_path'], task['journal'])
-                run_bplayer(runtime, task['snapshot'], site, task['journal_path'], task['journal'], task['output'],
-                            skip_tests=task['journal'].get('skip_tests', False))
-            elif task['name'] == 'zai-codex' and not task['journal'].get('create_intent'):
+            if task['name'] == 'zai-codex' and not task['journal'].get('create_intent'):
                 write_json(task['journal_path'], task['journal'])
                 run_codex(runtime, args, task, root, site)
             elif task['pending']:

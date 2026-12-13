@@ -1,6 +1,5 @@
 """Release boundary and failure regression tests; no forge writes."""
 import json
-import base64
 import os
 from pathlib import Path
 import subprocess
@@ -12,7 +11,6 @@ import zipfile
 import stat
 
 import release_apps
-import release_bplayer
 from release_packages import inspect_archive, verify_file, digest, asset_name
 from release_publish import reconcile_latest, release_by_tag, recover, publish
 from release_runtime import Runtime, exclusive_lock
@@ -249,34 +247,6 @@ class RuntimeTest(unittest.TestCase):
 
 
 
-
-class BPlayerDispatchTest(unittest.TestCase):
-    def test_owned_active_run_resumes_and_records_actual_dispatch_commit(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            site = root / 'site'
-            (site / 'releases/bplayer/latest').mkdir(parents=True)
-            (site / 'releases/bplayer/latest/manifest.json').write_text(json.dumps({'release': {'assets': []}}))
-            snapshot = {'repository': 'owner/BPlayer', 'branch': 'custom', 'commit': 'a' * 40}
-            journal = {'snapshot': snapshot, 'dispatch_intent': True, 'request_id': 'unique', 'before_run_ids': []}
-            class Fake:
-                timeout = 30
-                site_branch = 'site-default'
-                def api(self, endpoint):
-                    if '/contents/' in endpoint:
-                        return {'content': base64.b64encode(b'release_artifacts.py check release_artifacts.py prepare-aab automation_request_id').decode()}
-                    if endpoint.endswith('/runs?per_page=100'):
-                        return {'workflow_runs': [{'id': 99, 'status': 'in_progress', 'event': 'workflow_dispatch',
-                            'display_title': 'Release unique', 'head_sha': 'b' * 40}]}
-                    return {'status': 'completed', 'conclusion': 'success'}
-                def run(self, args, **kwargs):
-                    assert 'POST' not in args, 'An owned run must never be redispatched'
-                    return ''
-            with patch.object(release_bplayer, 'release_for_manifest', return_value={'body': 'Source `' + 'b' * 40 + '`'}), patch.object(release_bplayer, 'verify_pages'):
-                release_bplayer.run_bplayer(Fake(), snapshot, site, root / 'journal.json', journal, root / 'assets')
-            self.assertEqual(journal['run_id'], 99)
-            self.assertEqual(journal['snapshot']['commit'], 'b' * 40)
-            self.assertTrue(journal['complete'])
 
 if __name__ == '__main__':
     unittest.main()

@@ -56,6 +56,7 @@ def publish_website(runtime, site, entries):
     for entry in active:
         data = entry['data']
         verify_pages(runtime, site, data['appId'], data)
-        prune_releases(runtime, data)
+        if data['appId'] != 'bplayer':
+            prune_releases(runtime, data)
         entry['journal']['complete'] = True
         write_json(entry['journal_path'], entry['journal'])

@@ -16,21 +16,23 @@ python3 -B scripts/app-release/release_apps.py
 python3 -B scripts/app-release/release_apps.py --publish
 python3 -B scripts/app-release/release_apps.py --publish --skip-tests
 python3 -B scripts/app-release/release_apps.py --publish --apps zai-cli zai-editor zai-gitter --jobs 3
+python3 -B scripts/app-release/release_bplayer.py --check
+python3 -B scripts/app-release/release_bplayer.py --stage
+python3 -B scripts/app-release/release_bplayer.py --publish RUN_ID
 python3 -B scripts/app-release/release_codex.py --dry-run
 python3 -B scripts/app-release/release_codex.py --publish
 ```
 
-`release_apps.py` handles zai-cli, zai-editor, zai-gitter and BPlayer;
-`release_codex.py` handles only zai-codex. Each rejects `--apps` targets belonging
-to the other group. Both reuse the same validation, packaging and publication
-pipeline, and keep their existing per-app recovery journals.
+`release_apps.py` handles zai-cli, zai-editor and zai-gitter; `release_codex.py`
+handles only zai-codex. `release_bplayer.py` stages BPlayer builds and requires
+an explicit run ID to publish. All use the shared website verification and lock.
 
 The default (or explicit `--dry-run`) checks for unpublished updates without
 building or writing to GitHub. `--dry-run` cannot be combined with `--publish`.
 `--publish` authorizes builds, public release assets and website pushes. `--force`
 requires explicit `--apps` and allocates a new version even if already current.
 `--skip-tests` skips the Go source gates, zai-cli's frontend and desktop Go
-tests, BPlayer's release workflow unit tests, and the website pre-push test
+tests, and the website pre-push test
 suite for that invocation. It retains package
 verification, `npm run validate:apps`, public download checks and Pages verification.
 Normal invocations still run the tests.
@@ -83,11 +85,9 @@ The workflow uses checksum-pinned previously reviewed notices and rejects change
 
 Dispatch intent and unique request ID are saved before dispatch; the run ID and terminal result are retained for recovery. An uncertain dispatch is never repeated blindly. Remote runs continue after local interruption. Rerunning resumes monitoring and website publication; a failed workflow requires inspecting/reconciling its draft or assets before retiring its journal and allocating a new version. Never overwrite a versioned package or clear an uncertain journal to force another dispatch.
 
-BPlayer dispatches the remote-default-branch Release workflow and verifies its
-run, source revision and public downloads. It refuses to dispatch until the
-upstream workflow contains debug-artifact sanitization. Remote workflows continue
-if the local process is stopped; the next run resumes monitoring via its journal.
-An uncertain dispatch is never blindly repeated.
+BPlayer runs the test and native packaging jobs without GitHub publishing
+permissions. The operator host stages the successful build, then publishes only
+after explicit approval; see the [BPlayer handoff](#bplayer-build-and-manual-publication).
 
 Public assets become available before the manifest is pushed. Without
 `--skip-tests`, the fresh site clone installs its pre-push hook and dependencies,
@@ -135,8 +135,8 @@ for a retained version are never replaced.
 Drafts, newer versions, unrecognized tags and other apps' releases are preserved.
 An active workflow, changed manifest, missing current package, or API failure
 stops cleanup. A failed cleanup leaves the publication journal resumable;
-completion is recorded only after retention succeeds. BPlayer keeps its own
-latest-only workflow policy. The older source-hosted Go workflows are separate
+completion is recorded only after retention succeeds. The local BPlayer
+publisher does not delete prior releases or tags. The older source-hosted Go workflows are separate
 manual entrypoints; this policy belongs to the scheduled shared publisher.
 Release deletion and app-prefixed tag deletion are reconciled independently,
 so a retry also removes leftover build tags from an interrupted cleanup.
@@ -160,49 +160,37 @@ this policy removes release history and does not change Actions retention.
 The script does not mirror changed user documentation or infer translated
 release claims. Those still follow the documentation privacy review workflow.
 
-### Recovering a failed or cancelled BPlayer workflow
+### BPlayer build and manual publication
 
-A completed unsuccessful workflow records `workflow_terminal` in the private
-`bplayer.json` journal, including its run ID, attempt, conclusion, URL and
-observation time. The journal remains incomplete and retains dispatch intent.
-Later invocations inspect that same run and never dispatch a replacement merely
-because the source branch changed. A workflow failure can happen after packages
-or website metadata were published; it is not evidence that nothing was written.
+1. Run the saved `--group bplayer` automation or run `release_bplayer.py --stage`
+   from website `main`. It dispatches the build-only workflow on the source
+   default branch and downloads just the Android, iOS, macOS and Windows
+   artifacts for the recorded successful run attempt. The build checks
+   signatures on native runners. Staging rechecks the package names, contents
+   and checksums and prints the local path and run ID. GitHub expires the
+   artifacts after one day; the verified local copy is retained.
+2. On the same host, review the staged packages and metadata from
+   `~/.local/state/app-release/bplayer-builds/RUN_ID/`. Run
+   `python3 -B scripts/app-release/release_bplayer.py --publish RUN_ID` to approve
+   them. Use the same `--state-dir` if overridden. Publication requires
+   authenticated `gh`, Git and Node.js matching `.nvmrc` and the normal site
+   pre-push test dependencies. Nothing is uploaded by `--stage`.
+3. The publisher creates a versioned prerelease on the **website** repository,
+   verifies unauthenticated downloads, pushes the new BPlayer manifest, then
+   verifies Pages deployment. The Apps pages read that manifest; no HTML edit
+   or release on the BPlayer source repository is needed.
 
-1. Stop scheduled invocations and wait for the state-directory process lock to
-   be released. Preserve the journal and relevant private run logs. Inspect the
-   recorded workflow URL, all job results and source revision; confirm the run
-   is terminal and no related publication job or rerun remains active.
-2. Reconcile the workflow's outputs with this public website repository: inspect
-   its draft and published BPlayer releases, tag/version ownership and source
-   provenance, the latest remote manifest, and deployed Pages metadata. Download
-   every existing package for the attempt and verify its checksum, size, contents
-   and signing status against the workflow's approved metadata. Include partial
-   drafts and packages not yet referenced by the latest manifest. Preserve
-   existing versioned bytes, releases and tags during reconciliation; never
-   overwrite published bytes or downgrade a newer latest manifest. Only the
-   verified latest-release retention step may remove obsolete zai releases.
-3. If the same attempt can finish safely, repair its missing publication steps
-   under the publishing contract. A GitHub rerun of the recorded run ID may be
-   used only after verifying the selected jobs can reuse existing assets without
-   replacing bytes or duplicating publication. A rerun uses the original source
-   revision, so it does not pick up a later source fix. Keep the original journal
-   and run ID, then invoke the script with the same state directory to resume
-   monitoring and public verification. A successful rerun replaces the recorded
-   terminal result with its new attempt and success conclusion.
-4. If the attempt cannot resume (for example it requires a new source revision),
-   first finish reconciliation: either confirm it created no public release/tag/
-   assets/manifest change, or repair and verify everything it did publish and
-   record any preserved partial draft for operator follow-up. Retain the exact
-   versions and asset hashes as private evidence; the next attempt must allocate
-   fresh versioned names for different bytes. Only after this review, with no
-   publication still active, atomically move `bplayer.json` to a unique archived
-   filename in the same private state directory. Do not simply delete the
-   journal or clear `dispatch_intent`/`run_id`. A subsequent explicit invocation
-   may dispatch a new attempt from the freshly discovered source default branch.
-
-Uncertain release ownership, missing approved metadata, checksum differences or
-an unreconciled partial publication require operator repair before either path.
+Rerun `--stage` to resume a known build. A pending build or unconfirmed dispatch
+does not trigger another workflow. If the run failed, rerun all jobs if it can
+succeed at that same revision. If a new revision is needed or artifacts have
+expired, stop scheduled invocations, verify the old run is terminal and no
+rerun is active, then archive `bplayer-build.json` before staging again. Preserve
+any staged or partially published build directory. Rerun `--publish RUN_ID`
+after a partial upload to resume using the same package bytes. If ownership of a
+public draft is uncertain, reconcile its version, provenance and assets before
+retrying. Never overwrite an existing version. The legacy `bplayer.json` is
+preserved but no longer drives dispatch; reconcile any older workflow drafts
+before publishing a new release.
 
 For Linux/macOS Script automations, clone website `main` into a disposable
 directory and invoke its portable launcher. This avoids depending on an
@@ -224,8 +212,8 @@ with tempfile.TemporaryDirectory(prefix="ar-bootstrap-", dir=cache) as temporary
 ' --group zai
 ```
 
-The zai and BPlayer groups each pass `--skip-tests`; Codex retains its native
-release checks. The bootstrap fetches fresh website tooling; the launcher queues
+The zai group passes `--skip-tests`; Codex retains its native release checks.
+The BPlayer group runs staging only. The bootstrap fetches fresh website tooling; the launcher queues
 overlapping runs with the private state-directory lock and propagates failures.
 For Codex, supply `--native-env-file /absolute/host/path/release-native-env.py`
 after `--group codex`. Keep that module, its native toolchain, automation
