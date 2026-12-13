@@ -102,6 +102,10 @@ the résumé's two-column experience layout without inheriting mobile flex rules
 
 ## Content provenance
 
+The BPlayer catalog and detail page use the project's approved dark Undertow
+wordmark from [BPlayer 0.7.14+21](https://github.com/phoenixzqy/phoenixzqy.github.io/releases/tag/bplayer-v0.7.14%2B21),
+verified against the app's shipped branding on December 13, 2026.
+
 The zai Extensions section uses the public [extension host PR](https://github.com/phoenixzqy/zai-cli/pull/665), [extension catalog](https://github.com/phoenixzqy/zai-extensions), and [OpenPencil 0.1.2 release](https://github.com/phoenixzqy/zai-extensions/releases/tag/openpencil-v0.1.2), checked December 11, 2026. The PR substantiates the server-owned installation and GUI/TUI behavior; the release substantiates the Linux x64 preview. The copy does not describe the draft host as generally available.
 
 Experience comes from the profile text provided by Qiyu Zhao. Education dates,

@@ -35,13 +35,13 @@
         "zh-CN": "开发预览版"
       },
       "artwork": {
-        "src": "/apps/media/bplayer/logo.png",
+        "src": "/apps/media/bplayer/undertow-lockup-dark.png",
         "alt": {
           "en": "BPlayer logo",
           "zh-CN": "BPlayer 标识"
         },
-        "width": 413,
-        "height": 180
+        "width": 616,
+        "height": 200
       },
       "screenshots": [
         {
