@@ -99,7 +99,7 @@ def launch(args, entrypoint, apps=(), skip_tests=False):
                    str(checkout / 'scripts/app-release' / entrypoint),
                    '--timeout', '21600', '--state-dir', str(args.state_dir)]
         if args.group == 'bplayer':
-            command.append('--check' if args.check else '--stage')
+            command.append('--check' if args.check else '--release')
         else:
             command.append('--dry-run' if args.check else '--publish')
         if skip_tests:

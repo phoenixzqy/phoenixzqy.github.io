@@ -70,8 +70,8 @@ class BPlayerHandoffTest(unittest.TestCase):
         runtime.run.side_effect = lambda command: self.write_packages(Path(command[-1]))
         write_json(self.root / 'bplayer-build.json', self.record)
         with patch.object(bplayer, 'publish') as uploader:
-            bplayer.stage(runtime, self.root, False)
-            bplayer.stage(runtime, self.root, False)
+            self.assertEqual(bplayer.stage(runtime, self.root, False), 99)
+            self.assertEqual(bplayer.stage(runtime, self.root, False), 99)
         uploader.assert_not_called()
         command, = runtime.run.call_args.args
         self.assertEqual(command[:4], ['gh', 'run', 'download', '99'])
@@ -114,11 +114,11 @@ class BPlayerHandoffTest(unittest.TestCase):
         write_json(staged / 'staged.json', dict(self.record, version=version, assets=assets, run_attempt=1))
         site = self.root / 'site'
         write_json(site / bplayer.MANIFEST, {'release': None})
-        args = SimpleNamespace(state_dir=self.root, publish=99, workspace=self.root)
+        args = SimpleNamespace(state_dir=self.root, workspace=self.root)
         with patch.object(bplayer, 'remote_snapshot', return_value={'branch': 'main'}), \
                 patch.object(bplayer, 'clone', return_value=site), patch('release_apps.configure_site'), \
                 patch.object(bplayer, 'publish') as uploader:
-            bplayer.publish_build(runtime, args, self.root)
+            bplayer.publish_build(runtime, args, self.root, 99)
         uploader.assert_called_once()
         _, snapshot, data, output, _, _, journal = uploader.call_args.args
         self.assertEqual(snapshot, self.record['snapshot'])
@@ -132,12 +132,31 @@ class BPlayerHandoffTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'not newer'):
             bplayer.ensure_new_version(runtime, VERSION)
 
-    def test_scheduler_launches_staging_not_publishing(self):
+    def test_release_publishes_the_staged_run_without_manual_approval(self):
+        with patch.object(bplayer, 'stage', return_value=99) as staging, \
+                patch.object(bplayer, 'publish_build') as publisher:
+            self.assertEqual(bplayer.main(['--release', '--state-dir', str(self.root)]), 0)
+        staging.assert_called_once()
+        publisher.assert_called_once()
+        self.assertEqual(publisher.call_args.args[-1], 99)
+
+    def test_release_without_updates_and_stage_only_do_not_publish(self):
+        for mode, staged in (('--release', None), ('--stage', 99), ('--check', 99)):
+            with self.subTest(mode=mode), patch.object(bplayer, 'stage', return_value=staged), \
+                    patch.object(bplayer, 'publish_build') as publisher:
+                self.assertEqual(bplayer.main([mode, '--state-dir', str(self.root)]), 0)
+                publisher.assert_not_called()
+
+    def test_scheduler_launches_automatic_release_but_check_is_read_only(self):
         (self.root / 'scripts/app-release').mkdir(parents=True)
         (self.root / 'scripts/app-release/release_bplayer.py').touch()
         args = SimpleNamespace(group='bplayer', tooling_dir=self.root, check=False, state_dir=self.root)
         with patch.object(scheduled_release, 'run') as command:
             scheduled_release.release_bplayer(args)
+            argv, = command.call_args.args
+            self.assertIn('--release', argv)
+            args.check = True
+            scheduled_release.release_bplayer(args)
         argv, = command.call_args.args
-        self.assertIn('--stage', argv)
-        self.assertNotIn('--publish', argv)
+        self.assertIn('--check', argv)
+        self.assertNotIn('--release', argv)

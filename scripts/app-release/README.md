@@ -17,6 +17,7 @@ python3 -B scripts/app-release/release_apps.py --publish
 python3 -B scripts/app-release/release_apps.py --publish --skip-tests
 python3 -B scripts/app-release/release_apps.py --publish --apps zai-cli zai-editor zai-gitter --jobs 3
 python3 -B scripts/app-release/release_bplayer.py --check
+python3 -B scripts/app-release/release_bplayer.py --release
 python3 -B scripts/app-release/release_bplayer.py --stage
 python3 -B scripts/app-release/release_bplayer.py --publish RUN_ID
 python3 -B scripts/app-release/release_codex.py --dry-run
@@ -24,8 +25,8 @@ python3 -B scripts/app-release/release_codex.py --publish
 ```
 
 `release_apps.py` handles zai-cli, zai-editor and zai-gitter; `release_codex.py`
-handles only zai-codex. `release_bplayer.py` stages BPlayer builds and requires
-an explicit run ID to publish. All use the shared website verification and lock.
+handles only zai-codex. `release_bplayer.py --release` stages and publishes a
+verified BPlayer build. All use the shared website verification and lock.
 
 The default (or explicit `--dry-run`) checks for unpublished updates without
 building or writing to GitHub. `--dry-run` cannot be combined with `--publish`.
@@ -86,8 +87,8 @@ The workflow uses checksum-pinned previously reviewed notices and rejects change
 Dispatch intent and unique request ID are saved before dispatch; the run ID and terminal result are retained for recovery. An uncertain dispatch is never repeated blindly. Remote runs continue after local interruption. Rerunning resumes monitoring and website publication; a failed workflow requires inspecting/reconciling its draft or assets before retiring its journal and allocating a new version. Never overwrite a versioned package or clear an uncertain journal to force another dispatch.
 
 BPlayer runs the test and native packaging jobs without GitHub publishing
-permissions. The operator host stages the successful build, then publishes only
-after explicit approval; see the [BPlayer handoff](#bplayer-build-and-manual-publication).
+permissions. The operator host stages and publishes the verified build; see the
+[BPlayer handoff](#bplayer-build-and-publication).
 
 Public assets become available before the manifest is pushed. Without
 `--skip-tests`, the fresh site clone installs its pre-push hook and dependencies,
@@ -160,27 +161,25 @@ this policy removes release history and does not change Actions retention.
 The script does not mirror changed user documentation or infer translated
 release claims. Those still follow the documentation privacy review workflow.
 
-### BPlayer build and manual publication
+### BPlayer build and publication
 
-1. Run the saved `--group bplayer` automation or run `release_bplayer.py --stage`
+1. Run the saved `--group bplayer` automation or run `release_bplayer.py --release`
    from website `main`. It dispatches the build-only workflow on the source
    default branch and downloads just the Android, iOS, macOS and Windows
    artifacts for the recorded successful run attempt. The build checks
    signatures on native runners. Staging rechecks the package names, contents
    and checksums and prints the local path and run ID. GitHub expires the
    artifacts after one day; the verified local copy is retained.
-2. On the same host, review the staged packages and metadata from
-   `~/.local/state/app-release/bplayer-builds/RUN_ID/`. Run
-   `python3 -B scripts/app-release/release_bplayer.py --publish RUN_ID` to approve
-   them. Use the same `--state-dir` if overridden. Publication requires
-   authenticated `gh`, Git and Node.js matching `.nvmrc` and the normal site
-   pre-push test dependencies. Nothing is uploaded by `--stage`.
-3. The publisher creates a versioned prerelease on the **website** repository,
+2. After staging, the same invocation publishes without an approval prompt.
+   Publication requires authenticated `gh`, Git, Node.js matching `.nvmrc`,
+   and the normal site pre-push test dependencies. It creates a versioned prerelease on the **website** repository,
    verifies unauthenticated downloads, pushes the new BPlayer manifest, then
    verifies Pages deployment. The Apps pages read that manifest; no HTML edit
    or release on the BPlayer source repository is needed.
 
-Rerun `--stage` to resume a known build. A pending build or unconfirmed dispatch
+Use `--stage` when you only want local packages; it never publishes.
+Rerun `--release` to resume an interrupted build or publication.
+A pending build or unconfirmed dispatch
 does not trigger another workflow. If the run failed, rerun all jobs if it can
 succeed at that same revision. If a new revision is needed or artifacts have
 expired, stop scheduled invocations, verify the old run is terminal and no
@@ -213,7 +212,7 @@ with tempfile.TemporaryDirectory(prefix="ar-bootstrap-", dir=cache) as temporary
 ```
 
 The zai group passes `--skip-tests`; Codex retains its native release checks.
-The BPlayer group runs staging only. The bootstrap fetches fresh website tooling; the launcher queues
+The BPlayer group stages and publishes automatically. The bootstrap fetches fresh website tooling; the launcher queues
 overlapping runs with the private state-directory lock and propagates failures.
 For Codex, supply `--native-env-file /absolute/host/path/release-native-env.py`
 after `--group codex`. Keep that module, its native toolchain, automation

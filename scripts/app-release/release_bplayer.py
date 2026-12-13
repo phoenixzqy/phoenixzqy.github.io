@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage signed BPlayer builds; publish an explicitly selected build from this host."""
+"""Stage and publish signed BPlayer builds from this host."""
 from __future__ import annotations
 
 import argparse
@@ -189,8 +189,8 @@ def stage(runtime, state, check):
     if record.get('run_id'):
         staged_path = state / 'bplayer-builds' / str(record['run_id'])
         if (staged_path / 'staged.json').is_file() and not read_record(staged_path / 'publish.json').get('complete'):
-            runtime.event(f'BPlayer build {record["run_id"]} is staged; use --publish {record["run_id"]} after review')
-            return
+            runtime.event(f'Using staged BPlayer build {record["run_id"]} in {staged_path}')
+            return record['run_id']
         if read_record(staged_path / 'publish.json').get('complete'):
             record = {}
     if not record:
@@ -213,7 +213,8 @@ def stage(runtime, state, check):
     destination = state / 'bplayer-builds' / str(run['id'])
     destination.parent.mkdir(mode=0o700, exist_ok=True)
     download_build(runtime, record, run, destination)
-    runtime.event(f'Staged BPlayer build {run["id"]} in {destination}; use --publish {run["id"]} after review')
+    runtime.event(f'Staged BPlayer build {run["id"]} in {destination}')
+    return run['id']
 
 
 def ensure_new_version(runtime, version):
@@ -230,12 +231,12 @@ def ensure_new_version(runtime, version):
                     raise ValueError(f'BPlayer version {version} is not newer than {tag}; stage a new build')
 
 
-def publish_build(runtime, args, root):
+def publish_build(runtime, args, root, run_id):
     from release_apps import configure_site
 
-    staged = args.state_dir / 'bplayer-builds' / str(args.publish)
+    staged = args.state_dir / 'bplayer-builds' / str(run_id)
     record = read_record(staged / 'staged.json')
-    if not record or record['run_id'] != args.publish or record['snapshot']['repository'] != SOURCE:
+    if not record or record['run_id'] != run_id or record['snapshot']['repository'] != SOURCE:
         raise ValueError('Select a locally staged BPlayer build by its run ID')
     journal_path = staged / 'publish.json'
     journal = read_record(journal_path)
@@ -258,7 +259,7 @@ def publish_build(runtime, args, root):
         data = {'schemaVersion': 1, 'appId': 'bplayer', 'release': {
             'version': version, 'channel': 'preview', 'publishedAt': timestamp(), 'notes': NOTES, 'assets': assets}}
         journal = {'app': 'bplayer', 'tag': tag, 'snapshot': record['snapshot'], 'manifest': data,
-                   'build_run': args.publish, 'build_attempt': record['run_attempt']}
+                   'build_run': run_id, 'build_attempt': record['run_attempt']}
         write_json(journal_path, journal)
     configure_site(runtime, site)
     output = root / 'packages'
@@ -270,7 +271,7 @@ def publish_build(runtime, args, root):
             shutil.copyfile(staged / 'artifacts' / asset['platform'] / name, output / name)
 
     if journal.get('create_intent'):
-        if journal['manifest']['release']['assets'] != assets or journal['build_run'] != args.publish:
+        if journal['manifest']['release']['assets'] != assets or journal['build_run'] != run_id:
             raise ValueError('Interrupted publication does not match the selected build')
         recover(runtime, site, journal_path, journal, output, rebuild=copy_packages)
     else:
@@ -285,7 +286,8 @@ def main(argv=None):
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--check', action='store_true', help='Detect an update without dispatching')
     mode.add_argument('--stage', action='store_true', help='Build and stage packages locally; never publish')
-    mode.add_argument('--publish', type=int, metavar='RUN_ID', help='Approve publication of a staged build')
+    mode.add_argument('--release', action='store_true', help='Stage a build and publish it, or resume a pending release')
+    mode.add_argument('--publish', type=int, metavar='RUN_ID', help='Publish a specific staged build without dispatching')
     parser.add_argument('--state-dir', type=Path, default=Path.home() / '.local/state/app-release')
     parser.add_argument('--workspace', type=Path, default=Path.home() / 'workspace')
     parser.add_argument('--timeout', type=int, default=7200)
@@ -303,11 +305,10 @@ def main(argv=None):
     previous = signal.signal(signal.SIGTERM, interrupt)
     try:
         with exclusive_lock(args.state_dir / 'release.lock'):
-            if args.publish:
+            run_id = args.publish if args.publish else stage(runtime, args.state_dir, args.check)
+            if run_id is not None and (args.release or args.publish):
                 with tempfile.TemporaryDirectory(prefix='bplayer-publish-') as temporary:
-                    publish_build(runtime, args, Path(temporary))
-            else:
-                stage(runtime, args.state_dir, args.check)
+                    publish_build(runtime, args, Path(temporary), run_id)
         return 0
     except (OSError, ValueError, RuntimeError, KeyError, subprocess.TimeoutExpired,
             zipfile.BadZipFile, KeyboardInterrupt) as error:
