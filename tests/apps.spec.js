@@ -37,9 +37,14 @@ test("homepage is the catalog and links to BPlayer details and unpublished downl
   await expect(detailLogo).toHaveJSProperty("naturalHeight", artwork.height);
   await expect(page.getByText("English & Simplified Chinese", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "A look inside." })).toBeVisible();
-  await expect(page.locator(".screenshot-card img")).toHaveCount(2);
-  await expect(page.locator(".screenshot-card img").first()).toHaveJSProperty("naturalWidth", 2560);
-  await expect(page.locator(".screenshot-card img").last()).toHaveJSProperty("naturalWidth", 780);
+  const screenshots = page.locator(".screenshot-card img");
+  await expect(screenshots).toHaveCount(2);
+  await screenshots.first().scrollIntoViewIfNeeded();
+  await expect(screenshots.first()).toHaveJSProperty("naturalWidth", 1280);
+  await expect(screenshots.first()).toHaveJSProperty("naturalHeight", 800);
+  await screenshots.last().scrollIntoViewIfNeeded();
+  await expect(screenshots.last()).toHaveJSProperty("naturalWidth", 390);
+  await expect(screenshots.last()).toHaveJSProperty("naturalHeight", 844);
   await page.getByRole("link", { name: "View releases & downloads" }).click();
   await expect(page.getByRole("heading", { name: "Not released here. Yet.", exact: true })).toBeVisible();
   await expect(page.locator(".download-link")).toHaveCount(0);

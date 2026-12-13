@@ -23,8 +23,11 @@ test("Chinese catalog, details, gallery, and downloads have correct localized ti
   await expect(page).toHaveURL(/id=bplayer&lang=zh-CN$/);
   await expect(page).toHaveTitle("BPlayer | Qiyu Zhao 的应用");
   await expect(page.getByRole("heading", { name: "英语与简体中文", exact: true })).toBeVisible();
-  await expect(page.locator(".screenshot-card img").first()).toHaveAttribute("alt", /BPlayer 桌面展开布局/);
-  await expect(page.locator(".screenshot-card img").first()).toHaveJSProperty("naturalWidth", 2560);
+  const desktopScreenshot = page.locator(".screenshot-card img").first();
+  await desktopScreenshot.scrollIntoViewIfNeeded();
+  await expect(desktopScreenshot).toHaveAttribute("alt", /BPlayer 桌面界面/);
+  await expect(desktopScreenshot).toHaveJSProperty("naturalWidth", 1280);
+  await expect(page.getByText("桌面端正在播放 / 1280 × 800", { exact: true })).toBeVisible();
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /本地优先的有声书播放器/);
   await page.getByRole("link", { name: "查看版本与下载" }).click();
   await expect(page).toHaveTitle("BPlayer 下载 | Qiyu Zhao");

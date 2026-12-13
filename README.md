@@ -106,6 +106,12 @@ The BPlayer catalog and detail page use the project's approved dark Undertow
 wordmark from [BPlayer 0.7.14+21](https://github.com/phoenixzqy/phoenixzqy.github.io/releases/tag/bplayer-v0.7.14%2B21),
 verified against the app's shipped branding on December 13, 2026.
 
+The BPlayer intro page uses the project's [desktop](https://github.com/phoenixzqy/BPlayer/blob/f404fd1025f584a1ab942c43d3d89d750d203e43/test/visual/goldens/desktop-en-light-player.png)
+and [compact](https://github.com/phoenixzqy/BPlayer/blob/f404fd1025f584a1ab942c43d3d89d750d203e43/test/visual/goldens/compact-en-light-player.png)
+Now Playing screenshots, checked December 13, 2026. These are Flutter test
+captures of the Still Current interface with demo content, not on-device
+mobile screenshots.
+
 The zai Extensions section uses the public [extension host PR](https://github.com/phoenixzqy/zai-cli/pull/665), [extension catalog](https://github.com/phoenixzqy/zai-extensions), and [OpenPencil 0.1.2 release](https://github.com/phoenixzqy/zai-extensions/releases/tag/openpencil-v0.1.2), checked December 11, 2026. The PR substantiates the server-owned installation and GUI/TUI behavior; the release substantiates the Linux x64 preview. The copy does not describe the draft host as generally available.
 
 Experience comes from the profile text provided by Qiyu Zhao. Education dates,

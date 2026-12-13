@@ -45,30 +45,30 @@
       },
       "screenshots": [
         {
-          "src": "/apps/media/bplayer/player-desktop.png",
+          "src": "/apps/media/bplayer/now-playing-desktop.png",
           "alt": {
-            "en": "BPlayer expanded desktop layout showing an album chapter list beside the now-playing controls.",
-            "zh-CN": "BPlayer 桌面展开布局：专辑章节列表与当前播放控件并排显示。"
+            "en": "BPlayer desktop view with playback controls and the play queue on the left and the library on the right.",
+            "zh-CN": "BPlayer 桌面界面：左侧是播放控件和播放队列，右侧是媒体库。"
           },
           "caption": {
-            "en": "Expanded player / 1280 × 800 logical pixels",
-            "zh-CN": "展开播放器 / 1280 × 800 逻辑像素"
+            "en": "Desktop Now Playing / 1280 × 800",
+            "zh-CN": "桌面端正在播放 / 1280 × 800"
           },
-          "width": 2560,
-          "height": 1600
+          "width": 1280,
+          "height": 800
         },
         {
-          "src": "/apps/media/bplayer/player-mobile.png",
+          "src": "/apps/media/bplayer/now-playing-compact.png",
           "alt": {
-            "en": "BPlayer compact mobile-shaped layout showing the same album, chapter list, mini player, and bottom navigation.",
-            "zh-CN": "BPlayer 手机比例的紧凑布局：同一专辑的章节列表、迷你播放器和底部导航。"
+            "en": "BPlayer compact player with artwork and chapter title above the seek bar, playback controls, and queue button.",
+            "zh-CN": "BPlayer 紧凑播放器：封面和章节标题下方是进度条、播放控件和队列按钮。"
           },
           "caption": {
-            "en": "Compact player / 390 × 844 logical pixels",
-            "zh-CN": "紧凑播放器 / 390 × 844 逻辑像素"
+            "en": "Compact Now Playing / 390 × 844",
+            "zh-CN": "紧凑布局正在播放 / 390 × 844"
           },
-          "width": 780,
-          "height": 1688
+          "width": 390,
+          "height": 844
         }
       ],
       "platforms": [
