@@ -177,24 +177,39 @@ test("app comparisons render early with every declared catalog table", async ({ 
   }
 });
 
-test("zai-cli detail page presents its supplied screenshots and demos", async ({ page, browserName }) => {
-  test.skip(browserName === "webkit", "headless WebKit cannot instantiate media elements in this environment");
+test("zai-cli detail page presents the current workspace and OpenPencil screenshots", async ({ page }) => {
   await page.goto("/apps/app/?id=zai-cli&lang=en");
 
-  const screenshots = page.locator(".screenshot-card img");
+  const gallery = page.locator(".app-gallery");
+  const screenshots = gallery.getByRole("img");
   await expect(screenshots).toHaveCount(6);
-  await expect(page.locator(".screenshot-card.screenshot-row")).toHaveCount(4);
-  await expect(page.locator(".screenshot-card").nth(1)).not.toHaveClass(/screenshot-row/);
-  await screenshots.first().scrollIntoViewIfNeeded();
-  await expect(screenshots.first()).toHaveJSProperty("naturalWidth", 1440);
-  await expect(screenshots.first()).toHaveAttribute("alt", "The zai browser GUI with a coding-agent session split to the right of another pane.");
-  await expect(screenshots.nth(2)).toHaveAttribute("alt", "The zai console Welcome screen with the new-tab app picker open.");
+  await expect(gallery.locator(".screenshot-card.screenshot-row")).toHaveCount(6);
+  await expect(gallery.locator("figcaption")).toHaveText([
+    /Focus — light workspace/,
+    /OpenPencil extension preview/,
+    /Precision — graphite workspace/,
+    /Signal Midnight — near-black workspace/,
+    /Editor expanded/,
+    /Terminal console — Welcome/,
+  ]);
+  for (const [index, width] of [1920, 1600, 1920, 1920, 1280, 2560].entries()) {
+    const screenshot = screenshots.nth(index);
+    await screenshot.scrollIntoViewIfNeeded();
+    await expect(screenshot).toHaveJSProperty("naturalWidth", width);
+  }
+
+  await page.goto("/apps/app/?id=zai-cli&lang=zh-CN");
+  await expect(gallery.getByRole("img", { name: /zai 编辑器中的 OpenPencil/ })).toBeVisible();
+  await expect(gallery.getByText(/OpenPencil 扩展预览/)).toBeVisible();
+  await expect(gallery.getByRole("img", { name: /zai 控制台欢迎页/ })).toBeVisible();
+});
+
+test("zai-cli detail page presents its supplied demos", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", "headless WebKit cannot instantiate media elements in this environment");
+  await page.goto("/apps/app/?id=zai-cli&lang=en");
   await expect(page.locator(".video-player")).toHaveCount(2);
   await expect(page.getByText("General features, recorded while running 7 LLM coding sessions", { exact: true })).toBeVisible();
   await expect(page.getByText("Themes", { exact: true })).toBeVisible();
-
-  await page.goto("/apps/app/?id=zai-cli&lang=zh-CN");
-  await expect(page.locator(".screenshot-card img").nth(2)).toHaveAttribute("alt", "zai 控制台欢迎页，已打开新标签页应用选择器。");
 });
 
 test("metadata failures and unsafe URLs never become successful or downloadable releases", async ({ page }) => {

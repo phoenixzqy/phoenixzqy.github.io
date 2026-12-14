@@ -219,6 +219,10 @@
           "zh-CN": "运行 zai gui 即可在任意现代浏览器中打开工作空间，也可以安装为 Web 应用。GUI 承载与终端界面相同的项目、代理分屏、编辑器、Diff Review、Teams 与服务，并为配置、自动化、服务监控、用量和设置提供原生页面。关闭标签页后，服务及其分屏仍会继续运行。"
         },
         {
+          "en": "Choose Focus, Precision, or Signal Midnight under Settings → Appearance → Window appearance. All three keep the same workspace tabs, split panes, and side panels. The Editor can expand to fill the viewport and return to the side panel without closing your files.",
+          "zh-CN": "在设置的外观选项（Settings → Appearance → Window appearance）中选择 Focus、Precision 或 Signal Midnight。三种外观保留相同的工作空间标签页、分屏和侧栏。编辑器可展开至整个视口，再返回侧栏，已打开的文件不会关闭。"
+        },
+        {
           "en": "zai gui --tunnel publishes the GUI through a password-protected Microsoft Dev Tunnel while the server keeps listening only on 127.0.0.1, so you can check on agents from another computer or a phone. A Home GUI can switch between up to 32 of your zai servers from its Servers rail. There is no native mobile app; phones use the browser or an installed web app.",
           "zh-CN": "zai gui --tunnel 通过受密码保护的 Microsoft Dev Tunnel 发布 GUI，而服务仍只监听 127.0.0.1，因此可以从另一台电脑或手机查看代理。Home GUI 可在 Servers 侧栏中切换最多 32 台你的 zai 服务器。zai 没有原生移动应用，手机通过浏览器或已安装的 Web 应用访问。"
         },
@@ -286,30 +290,69 @@
       },
       "screenshots": [
         {
-          "src": "/apps/media/zai-cli/zai-cli-gui-split-panes.webp",
+          "src": "/apps/media/zai-cli/zai-cli-gui-workspace-focus.webp",
           "alt": {
-            "en": "The zai browser GUI with a coding-agent session split to the right of another pane.",
-            "zh-CN": "zai 浏览器 GUI 中，一个编码代理会话分屏显示在另一个分屏右侧。"
+            "en": "The light zai workspace with Projects on the left, two terminal panes in the center, and Worktrees on the right.",
+            "zh-CN": "浅色 zai 工作空间：左侧为项目，中央是两个终端分屏，右侧为工作树。"
           },
           "caption": {
-            "en": "Browser GUI with split panes",
-            "zh-CN": "带分屏的浏览器 GUI"
+            "en": "Focus — light workspace with terracotta accents",
+            "zh-CN": "Focus：陶土色点缀的浅色工作空间"
           },
-          "width": 1440,
-          "height": 960
+          "width": 1920,
+          "height": 1080
         },
         {
-          "src": "/apps/media/zai-cli/zai-cli-gui-phone-keys.webp",
+          "src": "/apps/media/zai-cli/zai-cli-gui-openpencil.webp",
           "alt": {
-            "en": "The zai GUI on a phone-sized screen with a coding agent question and the Keys menu.",
-            "zh-CN": "手机尺寸屏幕上的 zai GUI，显示编码代理的问题与 Keys 菜单。"
+            "en": "OpenPencil in the zai Editor, with a selected BPlayer desktop artboard beside its mobile layout.",
+            "zh-CN": "zai 编辑器中的 OpenPencil：选中的 BPlayer 桌面画板旁显示移动端布局。"
           },
           "caption": {
-            "en": "On your phone through a tunnel",
-            "zh-CN": "通过隧道在手机上使用"
+            "en": "OpenPencil extension preview — a .fig design open inside zai",
+            "zh-CN": "OpenPencil 扩展预览：在 zai 中打开 .fig 设计文件"
           },
-          "width": 390,
-          "height": 844
+          "width": 1600,
+          "height": 1138
+        },
+        {
+          "src": "/apps/media/zai-cli/zai-cli-gui-workspace-precision.webp",
+          "alt": {
+            "en": "The graphite zai workspace with bronze accents, two terminal panes, and the Projects and Worktrees panels.",
+            "zh-CN": "石墨色 zai 工作空间带有青铜色点缀，显示两个终端分屏、项目侧栏和工作树侧栏。"
+          },
+          "caption": {
+            "en": "Precision — graphite workspace with bronze accents",
+            "zh-CN": "Precision：青铜色点缀的石墨色工作空间"
+          },
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "src": "/apps/media/zai-cli/zai-cli-gui-workspace-signal-midnight.webp",
+          "alt": {
+            "en": "The near-black zai workspace with blue accents and a blue border around the focused terminal pane.",
+            "zh-CN": "近黑色 zai 工作空间带有蓝色点缀，当前聚焦的终端分屏以蓝色边框标出。"
+          },
+          "caption": {
+            "en": "Signal Midnight — near-black workspace with blue accents",
+            "zh-CN": "Signal Midnight：蓝色点缀的近黑色工作空间"
+          },
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "src": "/apps/media/zai-cli/zai-cli-gui-editor-expanded.webp",
+          "alt": {
+            "en": "The expanded zai Editor showing a Markdown checklist and a Back button in the toolbar.",
+            "zh-CN": "展开的 zai 编辑器显示 Markdown 检查清单，工具栏中有返回按钮。"
+          },
+          "caption": {
+            "en": "Editor expanded to fill the browser viewport",
+            "zh-CN": "编辑器展开至整个浏览器视口"
+          },
+          "width": 1280,
+          "height": 760
         },
         {
           "src": "/apps/media/zai-cli/zai-cli-app-init-page.webp",
@@ -318,50 +361,11 @@
             "zh-CN": "zai 控制台欢迎页，已打开新标签页应用选择器。"
           },
           "caption": {
-            "en": "App init page",
-            "zh-CN": "应用初始页"
+            "en": "Terminal console — Welcome and new-tab app picker",
+            "zh-CN": "终端控制台：欢迎页与新标签页应用选择器"
           },
           "width": 2560,
           "height": 1164
-        },
-        {
-          "src": "/apps/media/zai-cli/zai-cli-gui-diff-review.webp",
-          "alt": {
-            "en": "The zai GUI Diff Review page showing a side-by-side diff with History, Branches, and Graph tabs.",
-            "zh-CN": "zai GUI 的 Diff Review 页面，以并排视图显示差异，并提供 History、Branches 与 Graph 标签。"
-          },
-          "caption": {
-            "en": "Diff review in the GUI",
-            "zh-CN": "GUI 中的差异审阅"
-          },
-          "width": 1600,
-          "height": 1000
-        },
-        {
-          "src": "/apps/media/zai-cli/zai-cli-teams-chatroom.webp",
-          "alt": {
-            "en": "A zai Teams chat with human and agent messages, an expanded reply thread, and chat members.",
-            "zh-CN": "zai Teams 聊天，包含人与代理的消息、展开的回复线程和聊天成员。"
-          },
-          "caption": {
-            "en": "Teams chatroom for coding agents",
-            "zh-CN": "编码代理的 Teams 聊天室"
-          },
-          "width": 1440,
-          "height": 1400
-        },
-        {
-          "src": "/apps/media/zai-cli/zai-cli-gui-servers-rail.webp",
-          "alt": {
-            "en": "The Servers rail listing Home and outbound servers next to the Outbound servers settings.",
-            "zh-CN": "Servers 侧栏列出 Home 与出站服务器，旁边是 Outbound servers 设置。"
-          },
-          "caption": {
-            "en": "Switch between your zai servers",
-            "zh-CN": "在你的多台 zai 服务器之间切换"
-          },
-          "width": 1440,
-          "height": 900
         }
       ],
       "platforms": [

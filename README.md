@@ -114,6 +114,16 @@ mobile screenshots.
 
 The zai Extensions section uses the public [extension host PR](https://github.com/phoenixzqy/zai-cli/pull/665), [extension catalog](https://github.com/phoenixzqy/zai-extensions), and [OpenPencil 0.1.2 release](https://github.com/phoenixzqy/zai-extensions/releases/tag/openpencil-v0.1.2), checked December 11, 2026. The PR substantiates the server-owned installation and GUI/TUI behavior; the release substantiates the Linux x64 preview. The copy does not describe the draft host as generally available.
 
+The December 14, 2026 zai gallery refresh uses the author's production browser
+captures referenced by the zai-cli GUI design guide (`design/gui-ux.md`,
+source revision `aa6a73b22cc817a3e13db05187aa0a5c3d2b29d4`). The staged example
+workspace shows the Focus, Precision, and Signal Midnight appearances and the
+expanded Editor. The author supplied the OpenPencil preview capture of the
+BPlayer design; only the Editor panel is published, with the terminal and other
+workspace details cropped out. The gallery does not change the
+[zai-cli release](https://github.com/phoenixzqy/phoenixzqy.github.io/releases/tag/zai-cli-v0.1.1251)
+or the extension's preview status.
+
 Experience comes from the profile text provided by Qiyu Zhao. Education dates,
 university, and languages were visible in the public LinkedIn profile's
 structured data at
