@@ -12,6 +12,7 @@ test("About me page contains real resume content and working navigation", async 
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Experience", exact: true }).click();
   await expect(page).toHaveURL(/#experience$/);
   await expect(page.getByRole("heading", { name: "Member of Technical Staff", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Software Engineer → Software Engineer 2 → Senior Software Engineer", exact: true })).toBeVisible();
   await page.getByText("Earlier chapters", { exact: false }).click();
   await expect(page.getByRole("heading", { name: "Lecture Assistant", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Software Developer", exact: true })).toBeVisible();

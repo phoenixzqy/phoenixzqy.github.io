@@ -129,10 +129,14 @@ university, and languages were visible in the public LinkedIn profile's
 structured data at
 https://www.linkedin.com/in/qiyu-zhao-b02352b6/ (read September 22, 2026).
 No degree, unverified credential, performance metric, or private contact
-information has been invented. Both Microsoft roles retain the supplied
-“Present” end dates, rather than inferring an unconfirmed transition date.
+information has been invented. Microsoft tenure retains the supplied “Present”
+end date, rather than inferring unconfirmed transition dates.
 The introduction paraphrases the supplied experience; project artwork is
 conceptual, not an actual Microsoft product interface.
+
+On December 15, 2026, the author confirmed the Microsoft title progression
+from Software Engineer to Software Engineer 2 to Senior Software Engineer.
+The résumé lists the titles in order without assigning individual dates.
 
 For the November 5, 2026 résumé refresh, the author authorized reading the
 [LinkedIn profile](https://www.linkedin.com/in/qiyu-zhao-b02352b6/) in their

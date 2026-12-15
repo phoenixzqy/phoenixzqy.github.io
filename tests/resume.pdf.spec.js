@@ -58,7 +58,8 @@ for (const format of ["A4", "Letter"]) {
           "one documented comparison", "399 seconds", "97 of 1,620 test files",
           "repository profiles", "runtime packaging", "1JS", "Outlook", "msn.com",
           "phoenixzqy.github.io/about", "/in/qiyu-zhao-b02352b6", "/phoenixzqy",
-          "Senior Software Engineer", "Fortinet", "Cozystay", "Intelli Management Group",
+          "Software Engineer → Software Engineer 2 → Senior Software Engineer",
+          "Fortinet", "Cozystay", "Intelli Management Group",
           "Lecture Assistant", "Langara College", "Yippon Marketing", "Shanghai High Wind",
           "Iowa State University", "LinkedIn", "GitHub",
         ]) {
