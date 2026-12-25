@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "appId": "bplayer",
   "release": {
-    "version": "0.7.23+30",
+    "version": "0.7.24+31",
     "channel": "preview",
-    "publishedAt": "2026-12-22T17:23:05Z",
+    "publishedAt": "2026-12-25T09:06:22Z",
     "notes": [
       "Development packages built from one BPlayer source revision.",
       "Android and Windows are self-signed; iOS and macOS are ad-hoc signed."
@@ -14,56 +14,56 @@
         "name": "Android APK",
         "platform": "android",
         "architecture": "universal",
-        "file": "BPlayer-0.7.23+30-android-selfsigned.apk",
-        "bytes": 108870724,
-        "sha256": "f4142662ceaeb7d3495d079bfe38feee50958e36f2ff210f5c935834d651b745",
+        "file": "BPlayer-0.7.24+31-android-selfsigned.apk",
+        "bytes": 109005785,
+        "sha256": "7f98035baffb9eaab8a03ae131a638a5620735a2c8d935d55286e7128417ad90",
         "signing": "self-signed",
         "installNotes": "Installable development APK. Upgrades must use the same signing identity.",
-        "url": "https://github.com/phoenixzqy/phoenixzqy.github.io/releases/download/bplayer-v0.7.23+30/BPlayer-0.7.23+30-android-selfsigned.apk"
+        "url": "https://github.com/phoenixzqy/phoenixzqy.github.io/releases/download/bplayer-v0.7.24+31/BPlayer-0.7.24+31-android-selfsigned.apk"
       },
       {
         "name": "Android App Bundle",
         "platform": "android",
         "architecture": "universal",
-        "file": "BPlayer-0.7.23+30-android-selfsigned.aab",
-        "bytes": 48570529,
-        "sha256": "d8ecc8ac870ae6c50fc1e1a1b04d5bfac809eeb90a464665f2ceb4af13775971",
+        "file": "BPlayer-0.7.24+31-android-selfsigned.aab",
+        "bytes": 48708601,
+        "sha256": "75c0a42cedc7fbb02130b1e3a16984e3d4e5a84e52e4745e8f3c5d87ebeb700d",
         "signing": "self-signed",
         "installNotes": "Signed publishing bundle; not directly installable.",
-        "url": "https://github.com/phoenixzqy/phoenixzqy.github.io/releases/download/bplayer-v0.7.23+30/BPlayer-0.7.23+30-android-selfsigned.aab"
+        "url": "https://github.com/phoenixzqy/phoenixzqy.github.io/releases/download/bplayer-v0.7.24+31/BPlayer-0.7.24+31-android-selfsigned.aab"
       },
       {
         "name": "iOS application archive",
         "platform": "ios",
         "architecture": "arm64",
-        "file": "BPlayer-0.7.23+30-ios-adhoc-signed.ipa",
-        "bytes": 16672840,
-        "sha256": "9e639dadaab201e7d3387c129d49aed245746644864167d01f5bf1e3049e2da4",
+        "file": "BPlayer-0.7.24+31-ios-adhoc-signed.ipa",
+        "bytes": 16809814,
+        "sha256": "620532b0d1788f2c439fcac42bde1693282e985efffcd6aafa1e0ce9fa00876c",
         "signing": "ad-hoc",
         "installNotes": "Requires authorized signing and provisioning before installation on a device.",
-        "url": "https://github.com/phoenixzqy/phoenixzqy.github.io/releases/download/bplayer-v0.7.23+30/BPlayer-0.7.23+30-ios-adhoc-signed.ipa"
+        "url": "https://github.com/phoenixzqy/phoenixzqy.github.io/releases/download/bplayer-v0.7.24+31/BPlayer-0.7.24+31-ios-adhoc-signed.ipa"
       },
       {
         "name": "macOS application",
         "platform": "macos",
         "architecture": "universal",
-        "file": "BPlayer-0.7.23+30-macos-adhoc-signed.zip",
-        "bytes": 40013398,
-        "sha256": "2ab8bd50affdea9919f760e6879db77688c9b7115c842e5a1becb7432a5e8b18",
+        "file": "BPlayer-0.7.24+31-macos-adhoc-signed.zip",
+        "bytes": 40151651,
+        "sha256": "2d41d0c229a9dfa53b0b50a3424058cdadbedc2b2640b71355e5f5f14de78476",
         "signing": "ad-hoc",
         "installNotes": "Ad-hoc signed; not notarized.",
-        "url": "https://github.com/phoenixzqy/phoenixzqy.github.io/releases/download/bplayer-v0.7.23+30/BPlayer-0.7.23+30-macos-adhoc-signed.zip"
+        "url": "https://github.com/phoenixzqy/phoenixzqy.github.io/releases/download/bplayer-v0.7.24+31/BPlayer-0.7.24+31-macos-adhoc-signed.zip"
       },
       {
         "name": "Windows application",
         "platform": "windows",
         "architecture": "x64",
-        "file": "BPlayer-0.7.23+30-windows-x64-selfsigned.zip",
-        "bytes": 35783175,
-        "sha256": "ce47e3d09717517a08d37e51f931d6443712ba2cadd48a2f5a8fd45989140e31",
+        "file": "BPlayer-0.7.24+31-windows-x64-selfsigned.zip",
+        "bytes": 35915168,
+        "sha256": "44a05b574dfe87c7cae780d768c403bbb3becab370d13b23d6f3d429bd08a7a3",
         "signing": "self-signed",
         "installNotes": "Extract the complete ZIP and keep all files together. Uses a development Authenticode signature.",
-        "url": "https://github.com/phoenixzqy/phoenixzqy.github.io/releases/download/bplayer-v0.7.23+30/BPlayer-0.7.23+30-windows-x64-selfsigned.zip"
+        "url": "https://github.com/phoenixzqy/phoenixzqy.github.io/releases/download/bplayer-v0.7.24+31/BPlayer-0.7.24+31-windows-x64-selfsigned.zip"
       }
     ]
   }
