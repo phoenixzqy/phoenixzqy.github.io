@@ -27,8 +27,8 @@ class BPlayerHandoffTest(unittest.TestCase):
                     'head_sha': 'b' * 40, 'status': 'completed', 'conclusion': 'success', 'run_attempt': 1,
                     'html_url': 'https://github.com/phoenixzqy/BPlayer/actions/runs/99'}
 
-    def write_packages(self, root):
-        for platform, specs in bplayer.PACKAGES.items():
+    def write_packages(self, root, packages=bplayer.PACKAGES):
+        for platform, specs in packages.items():
             folder = root / platform
             folder.mkdir(parents=True)
             lines = []
@@ -78,6 +78,40 @@ class BPlayerHandoffTest(unittest.TestCase):
         runtime.run.assert_called_once()
         staged = self.root / 'bplayer-builds/99/staged.json'
         self.assertEqual(bplayer.read_record(staged)['version'], VERSION)
+
+    def test_dispatch_excludes_apple_and_records_matrix_before_waiting(self):
+        runtime = Mock()
+        runtime.api.side_effect = [{'name': bplayer.WORKFLOW_NAME, 'path': '.github/workflows/release.yml', 'id': 4},
+                                   {'workflow_runs': []}, {'workflow_runs': []}]
+        pending = self.root / 'bplayer-build.json'
+        with patch.object(bplayer, 'wait_for', side_effect=[99, self.run]):
+            bplayer.build(runtime, pending, {}, self.record['snapshot'])
+        self.assertIn('inputs[build_apple]=false', runtime.run.call_args.args[0])
+        self.assertIs(bplayer.read_record(pending)['build_apple'], False)
+
+    def test_non_apple_build_requires_exact_jobs_and_packages(self):
+        runtime = Mock()
+        record = dict(self.record, build_apple=False)
+        packages = {name: bplayer.PACKAGES[name] for name in ('android', 'windows')}
+        artifacts = [{'name': name, 'expired': False, 'created_at': STARTED} for name in packages]
+        jobs = [{'name': name, 'conclusion': 'success'} for name in ('Prepare release', 'Build Android', 'Build Windows')]
+        jobs.extend({'name': name, 'conclusion': 'skipped'} for name in ('Build iOS', 'Build macOS'))
+        responses = [{'total_count': 2, 'artifacts': artifacts}, {'run_started_at': STARTED}, {'jobs': jobs}]
+        staged = self.root / 'staged'
+        for job in jobs:
+            original = job['conclusion']
+            job['conclusion'] = 'failure'
+            runtime.api.side_effect = responses
+            with self.assertRaisesRegex(ValueError, 'jobs'):
+                bplayer.download_build(runtime, record, self.run, staged)
+            job['conclusion'] = original
+        runtime.run.assert_not_called()
+        runtime.api.side_effect = responses + [self.run]
+        runtime.run.side_effect = lambda command: self.write_packages(Path(command[-1]), packages)
+        bplayer.download_build(runtime, record, self.run, staged)
+        saved = bplayer.read_record(staged / 'staged.json')
+        self.assertIs(saved['build_apple'], False)
+        self.assertEqual([asset['platform'] for asset in saved['assets']], ['android', 'android', 'windows'])
 
     def test_mixed_attempt_artifacts_do_not_download(self):
         runtime = Mock()

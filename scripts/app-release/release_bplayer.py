@@ -41,6 +41,7 @@ PACKAGES = {
     'windows': (('windows-x64-selfsigned.zip', 'Windows application', 'x64', 'self-signed',
                  'Extract the complete ZIP and keep all files together. Uses a development Authenticode signature.'),),
 }
+NON_APPLE_PACKAGES = {name: PACKAGES[name] for name in ('android', 'windows')}
 NOTES = [
     'Development packages built from one BPlayer source revision.',
     'Android and Windows are self-signed; iOS and macOS are ad-hoc signed.',
@@ -58,11 +59,11 @@ def directory_entries(path):
     return {item.name: item for item in path.iterdir()}
 
 
-def check_packages(root):
+def check_packages(root, packages=PACKAGES):
     """The successful native jobs verify signatures; verify the exact bytes again here."""
     groups = directory_entries(root)
-    if groups.keys() != PACKAGES.keys():
-        raise ValueError('Expected exactly the Android, iOS, macOS and Windows artifacts')
+    if groups.keys() != packages.keys():
+        raise ValueError(f'Expected exactly these artifacts: {", ".join(packages)}')
     android_files = directory_entries(groups['android'])
     versions = [match[1] for name in android_files
                 if (match := re.fullmatch(r'BPlayer-([0-9]+\.[0-9]+\.[0-9]+\+[0-9]+)-android-selfsigned\.apk', name))]
@@ -73,7 +74,7 @@ def check_packages(root):
         raise ValueError('Expected a canonical BPlayer version')
     prefix = f'BPlayer-{version}-'
     assets = []
-    for platform, specs in PACKAGES.items():
+    for platform, specs in packages.items():
         names = {prefix + spec[0] for spec in specs}
         sidecar = f'{prefix}{platform}.sha256' if platform != 'windows' else f'{next(iter(names))}.sha256'
         files = directory_entries(groups[platform])
@@ -131,10 +132,10 @@ def build(runtime, path, record, snapshot):
         if runtime.api(f'{WORKFLOW}/runs?status=in_progress&per_page=1')['workflow_runs'] or \
                 runtime.api(f'{WORKFLOW}/runs?status=queued&per_page=1')['workflow_runs']:
             raise RuntimeError('A BPlayer release workflow is already running; wait for it to finish')
-        record.update(snapshot=snapshot, workflow_id=workflow['id'], request_id=uuid.uuid4().hex)
+        record.update(snapshot=snapshot, workflow_id=workflow['id'], request_id=uuid.uuid4().hex, build_apple=False)
         write_json(path, record)
         runtime.run(['gh', 'api', '--method', 'POST', f'{WORKFLOW}/dispatches', '-f', f'ref={snapshot["branch"]}',
-                     '-f', f'inputs[build_request_id]={record["request_id"]}'])
+                     '-f', f'inputs[build_request_id]={record["request_id"]}', '-F', 'inputs[build_apple]=false'])
 
     if 'run_id' not in record:
         def find():
@@ -158,28 +159,32 @@ def build(runtime, path, record, snapshot):
 
 
 def download_build(runtime, record, run, destination):
+    build_apple = record.get('build_apple', True)
+    packages = PACKAGES if build_apple else NON_APPLE_PACKAGES
     response = runtime.api(f'{RUNS}/{run["id"]}/artifacts?per_page=100')
     artifacts = response['artifacts']
     attempt = runtime.api(f'{RUNS}/{run["id"]}/attempts/{run["run_attempt"]}')
     started = attempt['run_started_at']
-    if (response['total_count'] != len(PACKAGES) or len(artifacts) != len(PACKAGES) or
-            {item['name'] for item in artifacts} != PACKAGES.keys() or not started or
+    if (response['total_count'] != len(packages) or len(artifacts) != len(packages) or
+            {item['name'] for item in artifacts} != packages.keys() or not started or
             any(item['expired'] or not item['created_at'] or item['created_at'] < started for item in artifacts)):
         raise ValueError('Missing, duplicate, stale or expired artifacts for this BPlayer build attempt')
     release_jobs = runtime.api(f'{RUNS}/{run["id"]}/attempts/{run["run_attempt"]}/jobs?per_page=100')['jobs']
-    expected = {'Prepare release', 'Build Android', 'Build iOS', 'Build macOS', 'Build Windows'}
-    if len(release_jobs) != len(expected) or {job['name'] for job in release_jobs} != expected or \
-            any(job['conclusion'] != 'success' for job in release_jobs):
-        raise ValueError('Expected all five build-only BPlayer jobs to succeed')
+    apple_result = 'success' if build_apple else 'skipped'
+    expected = {'Prepare release': 'success', 'Build Android': 'success', 'Build Windows': 'success',
+                'Build iOS': apple_result, 'Build macOS': apple_result}
+    if len(release_jobs) != len(expected) or {job['name']: job['conclusion'] for job in release_jobs} != expected:
+        raise ValueError('Unexpected BPlayer release jobs or conclusions')
     with tempfile.TemporaryDirectory(prefix='stage-', dir=destination.parent) as temporary:
         staged = Path(temporary) / 'build'
         archives = staged / 'artifacts'
         runtime.run(['gh', 'run', 'download', str(run['id']), '--repo', SOURCE, '--dir', archives])
-        version, assets = check_packages(archives)
+        version, assets = check_packages(archives, packages)
         if validated_run(runtime, record)['run_attempt'] != run['run_attempt']:
             raise RuntimeError('BPlayer build was rerun during download; retry staging')
         write_json(staged / 'staged.json', {'run_id': run['id'], 'run_attempt': run['run_attempt'],
-                                          'snapshot': record['snapshot'], 'version': version, 'assets': assets})
+                                          'snapshot': record['snapshot'], 'version': version, 'assets': assets,
+                                          'build_apple': build_apple})
         staged.replace(destination)
 
 
@@ -243,7 +248,8 @@ def publish_build(runtime, args, root, run_id):
     if journal.get('complete'):
         runtime.event('This BPlayer build has already been published')
         return
-    version, assets = check_packages(staged / 'artifacts')
+    build_apple = record.get('build_apple', True)
+    version, assets = check_packages(staged / 'artifacts', PACKAGES if build_apple else NON_APPLE_PACKAGES)
     if version != record['version'] or assets != record['assets']:
         raise ValueError('Staged packages no longer match the verified build')
     snapshot = remote_snapshot(runtime, SITE)
@@ -256,8 +262,9 @@ def publish_build(runtime, args, root, run_id):
     tag = f'bplayer-v{version}'
     if not journal.get('create_intent'):
         ensure_new_version(runtime, version)
+        notes = NOTES if build_apple else [NOTES[0], 'Android and Windows are self-signed. No iOS or macOS builds in this release.']
         data = {'schemaVersion': 1, 'appId': 'bplayer', 'release': {
-            'version': version, 'channel': 'preview', 'publishedAt': timestamp(), 'notes': NOTES, 'assets': assets}}
+            'version': version, 'channel': 'preview', 'publishedAt': timestamp(), 'notes': notes, 'assets': assets}}
         journal = {'app': 'bplayer', 'tag': tag, 'snapshot': record['snapshot'], 'manifest': data,
                    'build_run': run_id, 'build_attempt': record['run_attempt']}
         write_json(journal_path, journal)

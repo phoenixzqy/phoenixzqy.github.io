@@ -165,8 +165,11 @@ release claims. Those still follow the documentation privacy review workflow.
 
 1. Run the saved `--group bplayer` automation or run `release_bplayer.py --release`
    from website `main`. It dispatches the build-only workflow on the source
-   default branch and downloads just the Android, iOS, macOS and Windows
-   artifacts for the recorded successful run attempt. The build checks
+   default branch with `build_apple=false`. Only the Android APK and AAB and
+   the Windows ZIP are published. Both iOS and macOS jobs must be skipped
+   before runner allocation; a failed job is not a skip. Manual source builds
+   can opt into Apple runners. Older staged builds retain their original
+   four-platform requirements when resumed. The build checks
    signatures on native runners. Staging rechecks the package names, contents
    and checksums and prints the local path and run ID. GitHub expires the
    artifacts after one day; the verified local copy is retained.
