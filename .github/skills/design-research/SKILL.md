@@ -6,8 +6,8 @@ description: Research public design references and substantiate portfolio or app
 # Design research and content provenance
 
 Use this workflow for *new* research or content changes. The completed site's
-[reference table](../../../README.md#design-research) and
-[content provenance](../../../README.md#content-provenance) are historical
+[reference table](https://github.com/phoenixzqy/phoenixzqy.github.io/blob/0614133395d3dfcacd83b4de43df894b33cbd4f0/README.md#design-research) and
+[content provenance](https://github.com/phoenixzqy/phoenixzqy.github.io/blob/0614133395d3dfcacd83b4de43df894b33cbd4f0/README.md#content-provenance) are historical
 evidence, not a checklist or a source of new facts.
 
 1. Identify the specific design or content question. Read relevant public

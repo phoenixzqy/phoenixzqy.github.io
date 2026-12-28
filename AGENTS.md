@@ -36,8 +36,8 @@ the files as-is.
 
 - For new design references or résumé/app content claims, follow
   [design research and provenance](.github/skills/design-research/SKILL.md).
-  The [README](README.md#design-research) retains the completed site's
-  historical research and [content provenance](README.md#content-provenance).
+  The [archived README](https://github.com/phoenixzqy/phoenixzqy.github.io/blob/0614133395d3dfcacd83b4de43df894b33cbd4f0/README.md#design-research)
+  retains the completed site's historical research and content provenance.
 - For re-mirroring an app's user documentation into `apps/docs/`, follow
   [app docs sync](.github/skills/app-docs-sync/SKILL.md). It covers the
   allowlist in `apps/docs/sources.json`, the deterministic sync script, and the
